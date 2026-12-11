@@ -89,6 +89,19 @@ pub const Shortcut = struct {
     }
 };
 
+/// Origin of a ranged replacement so widgets and custom editors can filter or audit edits.
+pub const Source = enum { edit, spelling, autocorrect, service, writing_tools };
+
+/// Replace UTF-8 bytes `[start, end)` with `text`, guarded by optional stale-state checks.
+pub const Replacement = struct {
+    start: usize,
+    end: usize,
+    text: []const u8,
+    expected_revision: ?u64 = null,
+    expected_text: ?[]const u8 = null,
+    source: Source = .edit,
+};
+
 /// What text input does to the focused text, in AppKit's terms: typed or
 /// pasted text, an input method's composition, and editing commands.
 pub const TextOp = union(enum) {
@@ -99,6 +112,8 @@ pub const TextOp = union(enum) {
     unmark,
     /// A selection set from outside (iOS's text input): byte offsets.
     select: struct { anchor: usize, caret: usize },
+    /// A ranged replacement from spelling, autocorrect, Services, or Writing Tools.
+    replace_range: Replacement,
     command: Command,
 };
 
@@ -131,13 +146,19 @@ pub const Command = enum {
     /// Option-Return, Shift-Return: a new line in a multiline field.
     insert_line_break,
     insert_tab,
+    insert_backtab,
     cancel,
     copy,
     cut,
     move_paragraph_start,
     move_paragraph_end,
+    move_paragraph_backward,
+    move_paragraph_forward,
     select_paragraph_start,
     select_paragraph_end,
+    select_paragraph_backward,
+    select_paragraph_forward,
+    delete_to_paragraph_start,
     delete_to_paragraph_end,
     move_doc_start,
     move_doc_end,
@@ -169,6 +190,8 @@ pub const FocusedText = struct {
     selection_hit: ?u64 = null,
     /// The editor handles a touch hold and drag on its existing selection.
     carry_selection: bool = false,
+    /// Platform text services contract (range geometry, hit testing, revision, capabilities).
+    services: @import("text_services.zig").Callbacks = .{},
 
     /// Whether this hit belongs to the field or its separate selection surface.
     pub fn ownsHit(f: FocusedText, hit: u64) bool {
@@ -186,6 +209,13 @@ pub const Clipboard = struct {
     }
 };
 
+pub const TextDrag = struct {
+    pending: bool = false,
+    dragging: bool = false,
+    origin: types.Point = .{},
+    drop_at: usize = 0,
+};
+
 /// A text field's editing state, kept across frames.
 pub const EditState = struct {
     caret: usize = 0,
@@ -199,6 +229,7 @@ pub const EditState = struct {
     blink: @import("caret.zig").Blink = .{},
     /// Pressed in the field: dragging extends the selection.
     selecting: bool = false,
+    drag_text: TextDrag = .{},
     /// The horizontal goal for consecutive vertical moves in a text area.
     vertical_goal: ?f32 = null,
     /// The cursor is at the previous row's end when two rows share this byte.

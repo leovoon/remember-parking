@@ -162,6 +162,8 @@ pub const Tray = plat.tray.Tray;
 pub const TrayOptions = plat.tray.Options;
 pub const TrayClick = plat.tray.Click;
 pub const TrayAnchor = plat.tray.Anchor;
+pub const dialog_types = @import("dialog_types.zig");
+pub const dialog_session = @import("dialog_session.zig");
 pub const dialog = if (builtin.os.tag == .wasi) @import("dialog_types.zig") else plat.dialog;
 pub const file_picker = @import("file_picker.zig");
 pub const fdwatch = plat.fdwatch;
@@ -203,6 +205,8 @@ fn rtPanic(msg: []const u8, first_trace_addr: ?usize) noreturn {
 }
 
 test {
+    _ = dialog_types;
+    _ = dialog_session;
     _ = file_picker;
     _ = tsgen;
     _ = ui;
@@ -251,6 +255,7 @@ test {
     _ = @import("android/ime_sync_model.zig");
     _ = @import("android/access_text.zig");
     _ = @import("ui/access_selection.zig");
+    _ = @import("ui/text_services.zig");
     _ = @import("ios/access_model.zig");
     if (is_android) {
         inline for (.{ plat.app, plat.window, plat.dialog, plat.desktop, plat.fdwatch, @import("android/window_timer.zig"), @import("android/document_read.zig"), @import("android/surface.zig"), @import("android/keys.zig"), @import("android/touch.zig"), @import("android/activity.zig"), @import("android/bars.zig"), @import("android/access.zig"), @import("android/egl.zig"), @import("android/jni.zig") }) |m| std.testing.refAllDecls(m);
@@ -301,6 +306,8 @@ test {
             _ = @import("windows/tests_webview2_security.zig");
             _ = @import("windows/tests_webview2_download.zig");
             _ = @import("windows/tests_webview2_download_unit.zig");
+            _ = @import("windows/tests_webview2_drop.zig");
+            _ = @import("windows/tests_webview2_drop_unit.zig");
             _ = @import("windows/app.zig");
             // The notification area's icon: the shell calls and the popup.
             std.testing.refAllDecls(@import("windows/tray.zig").Tray);

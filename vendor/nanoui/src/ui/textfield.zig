@@ -138,7 +138,7 @@ pub const Options = struct {
 };
 
 /// `t` through `filter`, into `out` (truncated to it).
-fn filtered(filter: *const fn (u21) ?u21, t: []const u8, out: []u8) []const u8 {
+pub fn filtered(filter: *const fn (u21) ?u21, t: []const u8, out: []u8) []const u8 {
     var n: usize = 0;
     var it = (std.unicode.Utf8View.init(t) catch return "").iterator();
     while (it.nextCodepoint()) |cp| {
@@ -220,6 +220,7 @@ pub fn apply(buffer: *TextBuffer, e: *EditState, op: ctx_mod.TextOp, opts: Optio
             e.caret = utf8.floorBoundary(s, r.caret);
             e.marked = null;
         },
+        .replace_range => |rep| @import("text_services.zig").applyReplacement(buffer, e, rep, opts.filter, password, result),
         .command => |cmd| {
             const collapse = struct {
                 fn to(st: *EditState, at: usize) void {
@@ -255,6 +256,19 @@ pub fn apply(buffer: *TextBuffer, e: *EditState, op: ctx_mod.TextOp, opts: Optio
                         buffer.remove(from, e.caret);
                         collapse(e, from);
                     } else return;
+                    result.changed = true;
+                },
+                .delete_to_paragraph_start => {
+                    if (hi > lo) {
+                        buffer.remove(lo, hi);
+                        collapse(e, lo);
+                    } else {
+                        const start = keymap.lineStart(s, e.caret);
+                        if (start < e.caret) {
+                            buffer.remove(start, e.caret);
+                            collapse(e, start);
+                        } else return;
+                    }
                     result.changed = true;
                 },
                 .delete_to_line_end, .delete_to_paragraph_end => {
@@ -296,10 +310,14 @@ pub fn apply(buffer: *TextBuffer, e: *EditState, op: ctx_mod.TextOp, opts: Optio
                 .select_word_right => e.caret = nextWord(s, e.caret),
                 .select_line_start => e.caret = line_start,
                 .select_line_end => e.caret = line_end,
-                .move_paragraph_start => collapse(e, keymap.lineStart(s, e.caret)),
-                .move_paragraph_end => collapse(e, keymap.lineEnd(s, e.caret)),
+                .move_paragraph_start => collapse(e, keymap.lineStart(s, lo)),
+                .move_paragraph_end => collapse(e, keymap.lineEnd(s, hi)),
+                .move_paragraph_backward => collapse(e, if (hi > lo) keymap.lineStart(s, lo) else textedit.paragraphBackward(s, e.caret)),
+                .move_paragraph_forward => collapse(e, if (hi > lo) keymap.lineEnd(s, hi) else textedit.paragraphForward(s, e.caret)),
                 .select_paragraph_start => e.caret = keymap.lineStart(s, e.caret),
                 .select_paragraph_end => e.caret = keymap.lineEnd(s, e.caret),
+                .select_paragraph_backward => e.caret = textedit.paragraphBackward(s, e.caret),
+                .select_paragraph_forward => e.caret = textedit.paragraphForward(s, e.caret),
                 .move_doc_start => collapse(e, 0),
                 .move_doc_end => collapse(e, s.len),
                 .select_doc_start => e.caret = 0,
@@ -316,7 +334,7 @@ pub fn apply(buffer: *TextBuffer, e: *EditState, op: ctx_mod.TextOp, opts: Optio
                 } else {
                     result.submitted = true;
                 },
-                .insert_tab, .cancel => {},
+                .insert_tab, .insert_backtab, .cancel => {},
                 .copy, .cut => {
                     if (hi == lo or password) return;
                     clip.write(clip.ctx, s[lo..hi]);
@@ -439,8 +457,8 @@ pub fn textField(c: *Context, buffer: *TextBuffer, opts: Options) Result {
                 else => {},
             };
             if (op == .command and op.command == .cancel) c.focus = 0;
-            if (op == .command and op.command == .insert_tab) {
-                c.focusCycle(c.input.shift);
+            if (op == .command and (op.command == .insert_tab or op.command == .insert_backtab)) {
+                c.focusCycle(c.input.shift or op.command == .insert_backtab);
                 continue;
             }
             // Copy with a selection here is the field's; else the page's.

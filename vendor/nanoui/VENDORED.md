@@ -1,8 +1,8 @@
 # Vendored nanoui
 
 - Upstream: https://github.com/justrach/nanoui
-- Commit: `14bfa8781a859cbe968dc5acb68f49f466fdb15d` (main, 2026-12-11)
-- Version: 0.14.18
+- Commit: `12988ee9541d4e4d52f24918cd222d64df190017` (v0.15.0, 2026-12-11)
+- Version: 0.15.0
 - License: MIT (see `LICENSE`)
 
 Local patches, kept to a minimum:
