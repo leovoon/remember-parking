@@ -1,0 +1,17 @@
+.{
+    .name = .remember_parking,
+    .version = "0.1.0",
+    .fingerprint = 0x19bcba6e524bba01,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .nanoui = .{ .path = "vendor/nanoui" },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "java",
+        "vendor/nanoui",
+        "README.md",
+    },
+}

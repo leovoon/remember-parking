@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Remember Parking: a harp seal with a parking-yellow scarf. -->
+  <g stroke="#2b2a27" stroke-linecap="round" stroke-linejoin="round">
+    <!-- tail -->
+    <path d="M120 320 L40 280 L100 330 L45 372 Z" fill="#fffdf7" stroke-width="10"/>
+    <!-- body -->
+    <ellipse cx="245" cy="345" rx="150" ry="102" fill="#fffdf7" stroke-width="11"/>
+    <!-- flippers -->
+    <ellipse cx="210" cy="430" rx="48" ry="20" fill="#f4f0e6" stroke-width="9"/>
+    <ellipse cx="320" cy="428" rx="40" ry="17" fill="#f4f0e6" stroke-width="9"/>
+    <!-- harp marking -->
+    <path d="M168 300 Q150 370 196 410" fill="none" stroke-width="13"/>
+    <path d="M168 300 Q232 318 244 382" fill="none" stroke-width="13"/>
+    <path d="M176 330 Q208 368 218 396" fill="none" stroke-width="5" stroke-opacity=".55"/>
+    <path d="M172 356 Q206 356 230 374" fill="none" stroke-width="5" stroke-opacity=".55"/>
+    <!-- head -->
+    <circle cx="330" cy="210" r="92" fill="#fffdf7" stroke-width="11"/>
+    <!-- snout -->
+    <ellipse cx="376" cy="240" rx="42" ry="28" fill="#fffdf7" stroke-width="10"/>
+    <ellipse cx="395" cy="228" rx="13" ry="9" fill="#2b2a27" stroke="none"/>
+    <path d="M382 250 Q390 257 399 249" fill="none" stroke-width="6" stroke-opacity=".7"/>
+    <!-- eyes -->
+    <circle cx="306" cy="190" r="9" fill="#2b2a27" stroke="none"/>
+    <circle cx="358" cy="186" r="9" fill="#2b2a27" stroke="none"/>
+    <circle cx="309" cy="187" r="3" fill="#fffdf7" stroke="none"/>
+    <circle cx="361" cy="183" r="3" fill="#fffdf7" stroke="none"/>
+    <!-- cheek -->
+    <circle cx="320" cy="242" r="14" fill="#f3b6b0" stroke="none" opacity=".7"/>
+    <!-- whiskers -->
+    <path d="M408 242 L446 232 M408 250 L448 258" fill="none" stroke-width="4" stroke-opacity=".45"/>
+    <!-- scarf -->
+    <path d="M282 288 Q320 312 366 296 L376 322 Q326 342 274 314 Z" fill="#f2c230" stroke-width="8"/>
+    <path d="M288 312 L262 366 L300 350 L306 318 Z" fill="#f2c230" stroke-width="8"/>
+  </g>
+</svg>

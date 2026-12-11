@@ -1,0 +1,11 @@
+name = "nanoui-proofs"
+version = "0.1.0"
+defaultTargets = ["NanoUI", "nanoui-spec-report"]
+
+[[lean_lib]]
+name = "NanoUI"
+moreLeanArgs = ["-DwarningAsError=true"]
+
+[[lean_exe]]
+name = "nanoui-spec-report"
+root = "Main"
